@@ -42,7 +42,7 @@ def render_post_event_learning():
     )
 
     # Quick actions
-    if st.button("📁 Export Summary"):
+    if st.button("📁 Export Summary", key="btn_export_summary"):
         content = (
             f"Predicted Congestion: {predicted:.1f}%\n"
             f"Actual Congestion: {actual:.1f}%\n"

@@ -9,8 +9,9 @@ from data_processing import load_data, preprocess_data, create_features, get_fea
 from model_training import load_model, predict_next
 import pandas as pd
 
-csv_path = "jan to may police violation_anonymized791b166.csv"
-model_path = "models/traffic_model.pkl"
+ROOT_PATH = Path(__file__).resolve().parent
+csv_path = ROOT_PATH / 'jan to may police violation_anonymized791b166.csv'
+model_path = ROOT_PATH / 'models' / 'traffic_model.pkl'
 
 print("=" * 60)
 print("TESTING PREDICTION PIPELINE")

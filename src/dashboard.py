@@ -3,8 +3,8 @@ import pandas as pd
 import plotly.express as px
 from pathlib import Path
 
-from src.data_processing import load_data, preprocess_data, create_features, build_training_data, get_feature_columns
-from src.model_training import load_model, predict_next, estimate_event_impact, optimize_resources, explain_prediction, classify_congestion
+from data_processing import load_data, preprocess_data, create_features, build_training_data, get_feature_columns
+from model_training import load_model, predict_next, estimate_event_impact, optimize_resources, explain_prediction, classify_congestion
 
 
 def render_dashboard(data_path: str, model_path: str):
@@ -62,7 +62,8 @@ def render_dashboard(data_path: str, model_path: str):
     scaler = model_data['scaler']
 
     next_input = df.tail(1)
-    predictions = predict_next(model, scaler, next_input, get_feature_columns(df))
+    feature_cols = model_data.get('feature_cols') or get_feature_columns(df)
+    predictions = predict_next(model, scaler, next_input, feature_cols)
     pred_values = predictions[0]
     st.subheader('Forecast Summary')
     st.json({
@@ -93,6 +94,7 @@ def render_dashboard(data_path: str, model_path: str):
 
 
 if __name__ == '__main__':
-    default_data = 'jan to may police violation_anonymized791b166.csv'
-    default_model = 'models/traffic_model.pkl'
-    render_dashboard(default_data, default_model)
+    PROJECT_ROOT = Path(__file__).resolve().parent.parent
+    default_data = PROJECT_ROOT / 'jan to may police violation_anonymized791b166.csv'
+    default_model = PROJECT_ROOT / 'models' / 'traffic_model.pkl'
+    render_dashboard(str(default_data), str(default_model))

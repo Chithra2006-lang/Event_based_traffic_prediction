@@ -100,7 +100,7 @@ def render_forecast():
         hovermode='x unified'
     )
     
-    st.plotly_chart(fig, width='stretch')
+    st.plotly_chart(fig, width='stretch', key='chart_congestion_timeline')
     
     st.markdown("---")
     
@@ -139,7 +139,7 @@ def render_forecast():
     )
     
     fig.update_layout(template='plotly_dark', height=400)
-    st.plotly_chart(fig, width='stretch')
+    st.plotly_chart(fig, width='stretch', key='chart_traffic_distribution')
     
     st.markdown("---")
     
@@ -156,7 +156,8 @@ def render_forecast():
             min_value=int(base_attendance * 0.5),
             max_value=int(base_attendance * 2.5),
             value=base_attendance,
-            step=1000
+            step=1000,
+            key="slider_whatif_attendance"
         )
     
     with col2:

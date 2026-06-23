@@ -3,24 +3,28 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from datetime import datetime
+from pathlib import Path
 import pandas as pd
 import numpy as np
 
-from src.model_training import (
+from model_training import (
     load_model, predict_next, classify_congestion, 
     estimate_event_impact, optimize_resources
 )
-from src.data_processing import preprocess_data, create_features, get_feature_columns
-from src.event_models import (
+from data_processing import preprocess_data, create_features, get_feature_columns
+from event_models import (
     EventInput, EventType, WeatherCondition, TrafficPrediction, 
     ResourceRecommendation, DiversionRoute, RiskLevel
 )
-from src.traffic_intelligence import (
+from traffic_intelligence import (
     classify_risk_level, generate_zone_deployment, generate_diversion_routes,
     generate_emergency_recommendations, calculate_peak_congestion_time,
     calculate_expected_delay, generate_what_if_scenario, get_affected_road_segments
 )
-from src.report_generator import generate_operational_report
+from report_generator import generate_operational_report, html_to_simple_text
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+MODEL_PATH = PROJECT_ROOT / 'models' / 'traffic_model.pkl'
 
 app = FastAPI(
     title="Event Traffic Intelligence Platform API",
@@ -29,7 +33,7 @@ app = FastAPI(
 
 # Load model
 try:
-    model_data = load_model('models/traffic_model.pkl')
+    model_data = load_model(str(MODEL_PATH))
     model = model_data['model']
     scaler = model_data['scaler']
 except Exception as e:
@@ -91,7 +95,8 @@ def forecast_event(event: EventInput):
         input_data = create_features(input_data)
         
         # Generate predictions
-        preds = predict_next(model, scaler, input_data, get_feature_columns(input_data))[0]
+        feature_cols = model_data.get('feature_cols') or get_feature_columns(input_data)
+        preds = predict_next(model, scaler, input_data, feature_cols)[0]
         
         traffic_volume = float(preds[0])
         average_speed = float(preds[1])
@@ -257,7 +262,6 @@ def generate_report(
         if format == "html":
             return HTMLResponse(content=html_report)
         else:
-            from src.report_generator import html_to_simple_text
             text_report = html_to_simple_text(html_report)
             return {"report": text_report}
         

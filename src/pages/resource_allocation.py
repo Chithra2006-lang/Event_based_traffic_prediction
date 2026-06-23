@@ -136,12 +136,12 @@ def render_resources():
         hovermode='x unified'
     )
     
-    st.plotly_chart(fig, width='stretch')
+    st.plotly_chart(fig, width='stretch', key='chart_resource_deployment')
     
     st.markdown("---")
     
     # Download deployment plan
-    if st.button("📥 Download Deployment Plan (CSV)", width='stretch'):
+    if st.button("📥 Download Deployment Plan (CSV)", width='stretch', key="btn_download_deployment_plan"):
         csv = deployment_df.to_csv(index=False)
         st.download_button(
             label="deployment_plan.csv",

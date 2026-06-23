@@ -7,8 +7,11 @@ init_session_state()
 import streamlit as st
 import pandas as pd
 from datetime import datetime
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.report_generator import generate_report_pdf
+from report_generator import generate_report_pdf
 
 
 def generate_report_html(report_type, event, forecast):
@@ -147,14 +150,14 @@ def render_reports():
     col1, col2 = st.columns(2)
     
     with col1:
-        include_maps = st.checkbox("Include route maps", value=True)
-        include_metrics = st.checkbox("Include detailed metrics", value=True)
-        include_recommendations = st.checkbox("Include recommendations", value=True)
+        include_maps = st.checkbox("Include route maps", value=True, key="cb_maps")
+        include_metrics = st.checkbox("Include detailed metrics", value=True, key="cb_metrics")
+        include_recommendations = st.checkbox("Include recommendations", value=True, key="cb_recommendations")
     
     with col2:
-        include_contingency = st.checkbox("Include contingency plans", value=True)
-        include_contacts = st.checkbox("Include emergency contacts", value=True)
-        include_appendix = st.checkbox("Include technical appendix", value=False)
+        include_contingency = st.checkbox("Include contingency plans", value=True, key="cb_contingency")
+        include_contacts = st.checkbox("Include emergency contacts", value=True, key="cb_contacts")
+        include_appendix = st.checkbox("Include technical appendix", value=False, key="cb_appendix")
     
     st.markdown("---")
     
@@ -342,11 +345,11 @@ def render_reports():
     col1, col2, col3 = st.columns(3)
     
     with col1:
-        if st.button("👁️  Preview Report", width='stretch'):
+        if st.button("👁️  Preview Report", width='stretch', key="btn_preview_report"):
             st.success("✅ Report preview loaded above")
     
     with col2:
-        if st.button("📥 Download Report", width='stretch'):
+        if st.button("📥 Download Report", width='stretch', key="btn_download_report"):
             if export_format == "HTML":
                 report_html = generate_report_html(report_type, st.session_state.current_event, st.session_state.current_forecast)
                 st.info("🌐 HTML export ready")
@@ -381,7 +384,7 @@ def render_reports():
                     st.error(f"Could not generate PDF report: {exc}")
     
     with col3:
-        if st.button("🔄 Generate New Report", width='stretch'):
+        if st.button("🔄 Generate New Report", width='stretch', key="btn_new_report"):
             st.session_state.report_generated = False
             st.rerun()
     

@@ -1,13 +1,21 @@
+import sys
+from pathlib import Path
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import Optional
 import pandas as pd
 
-from src.model_training import load_model, predict_next, classify_congestion, estimate_event_impact, optimize_resources
-from src.data_processing import preprocess_data, create_features, get_feature_columns
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from model_training import load_model, predict_next, classify_congestion, estimate_event_impact, optimize_resources
+from data_processing import preprocess_data, create_features, get_feature_columns
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+MODEL_PATH = PROJECT_ROOT / 'models' / 'traffic_model.pkl'
 
 app = FastAPI(title='Police Violation Traffic Forecast API')
-model_data = load_model('models/traffic_model.pkl')
+model_data = load_model(str(MODEL_PATH))
 model = model_data['model']
 scaler = model_data['scaler']
 
@@ -39,7 +47,8 @@ def forecast_event(input_data: EventForecastInput):
     data['timestamp'] = pd.to_datetime(data['timestamp'], errors='coerce')
     data = preprocess_data(data)
     data = create_features(data)
-    preds = predict_next(model, scaler, data, get_feature_columns(data))[0]
+    feature_cols = model_data.get('feature_cols') or get_feature_columns(data)
+    preds = predict_next(model, scaler, data, feature_cols)[0]
     impact = estimate_event_impact({
         'event_attendance': float(data['event_attendance'].iloc[0]),
         'event_flag': int(data['event_flag'].iloc[0]),
@@ -69,7 +78,8 @@ def forecast_violation(input_data: ViolationForecastInput):
     data['road_segment'] = data['road_segment'].fillna(data['location']).fillna('unknown')
     data = preprocess_data(data)
     data = create_features(data)
-    preds = predict_next(model, scaler, data, get_feature_columns(data))[0]
+    feature_cols = model_data.get('feature_cols') or get_feature_columns(data)
+    preds = predict_next(model, scaler, data, feature_cols)[0]
     impact = estimate_event_impact({
         'event_attendance': float(data['event_attendance'].iloc[0]),
         'event_flag': int(data['event_flag'].iloc[0]),

@@ -15,8 +15,8 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from event_models import EventType, WeatherCondition, EventInput, TrafficPrediction, RiskLevel
-from src.data_processing import preprocess_data, create_features, get_feature_columns, load_data
-from src.model_training import load_model, predict_next
+from data_processing import preprocess_data, create_features, get_feature_columns, load_data
+from model_training import load_model, predict_next
 from traffic_intelligence import (
     classify_risk_level, generate_zone_deployment, 
     generate_diversion_routes, calculate_expected_delay, get_affected_road_segments
@@ -182,7 +182,7 @@ def render_event_planning():
         st.markdown("---")
         
         # Generate Forecast Button
-        if st.button("✨ Generate Forecast", use_container_width=True, type="primary"):
+        if st.button("✨ Generate Forecast", use_container_width=True, type="primary", key="btn_generate_forecast"):
             if not event_name or not location:
                 st.error("⚠️ Please fill in Event Name and Location")
             else:
@@ -340,7 +340,7 @@ def render_event_planning():
                 margin=dict(l=200)
             )
             
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, use_container_width=True, key="chart_prediction_drivers")
             
             # Key recommendations
             recommendations = generate_recommendations(prediction, drivers)
@@ -487,7 +487,7 @@ def render_event_planning():
             st.markdown("---")
             
             # Export deployment plan
-            if st.button("📥 Download Deployment Plan (CSV)", use_container_width=True):
+            if st.button("📥 Download Deployment Plan (CSV)", use_container_width=True, key="btn_download_deployment"):
                 csv = df_deployment.to_csv(index=False)
                 st.download_button(
                     label="📥 Download CSV",
@@ -543,17 +543,17 @@ def render_event_planning():
             col1, col2, col3 = st.columns(3)
             
             with col1:
-                if st.button("🛣️ View Diversion Routes", use_container_width=True):
+                if st.button("🛣️ View Diversion Routes", use_container_width=True, key="btn_view_routes"):
                     st.session_state.selected_page = "route_diversion"
                     st.switch_page("pages/route_diversion.py")
             
             with col2:
-                if st.button("📊 Resource Deployment", use_container_width=True):
+                if st.button("📊 Resource Deployment", use_container_width=True, key="btn_resource_deployment"):
                     st.session_state.selected_page = "resource_allocation"
                     st.switch_page("pages/resource_allocation.py")
             
             with col3:
-                if st.button("📋 Generate Report", use_container_width=True):
+                if st.button("📋 Generate Report", use_container_width=True, key="btn_gen_report"):
                     st.session_state.selected_page = "reports"
                     st.switch_page("pages/reports.py")
             
@@ -565,7 +565,7 @@ def render_event_planning():
             col1, col2 = st.columns(2)
             
             with col1:
-                if st.button("📄 Export as JSON", use_container_width=True):
+                if st.button("📄 Export as JSON", use_container_width=True, key="btn_export_json"):
                     import json
                     export_data = {
                         'event': event.dict(),
@@ -580,7 +580,7 @@ def render_event_planning():
                     )
             
             with col2:
-                if st.button("📊 Export as CSV", use_container_width=True):
+                if st.button("📊 Export as CSV", use_container_width=True, key="btn_export_csv"):
                     csv_data = f"""Event Name,{event.event_name}
 Event Type,{event.event_type.value}
 Location,{event.location}

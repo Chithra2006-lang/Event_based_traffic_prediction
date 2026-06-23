@@ -98,7 +98,7 @@ def render_monitoring():
             hovermode='x unified'
         )
         
-        st.plotly_chart(fig, width='stretch')
+        st.plotly_chart(fig, width='stretch', key='chart_traffic_trend')
     
     with col1:
         st.subheader("🗺️  Zone Status Overview")
@@ -148,7 +148,7 @@ def render_monitoring():
         showlegend=False
     )
     
-    st.plotly_chart(fig, width='stretch')
+    st.plotly_chart(fig, width='stretch', key='chart_speed_distribution')
     
     st.markdown("---")
     
@@ -174,15 +174,15 @@ def render_monitoring():
     col1, col2, col3 = st.columns(3)
     
     with col1:
-        if st.button("🔴 Issue Emergency Alert", width='stretch'):
+        if st.button("🔴 Issue Emergency Alert", width='stretch', key="btn_emergency_alert"):
             st.success("✅ Emergency alert broadcasted")
     
     with col2:
-        if st.button("🚦 Adjust Signal Timing", width='stretch'):
+        if st.button("🚦 Adjust Signal Timing", width='stretch', key="btn_adjust_signals"):
             st.success("✅ Signal timing updated")
     
     with col3:
-        if st.button("📢 Send Diversion Notice", width='stretch'):
+        if st.button("📢 Send Diversion Notice", width='stretch', key="btn_send_diversion"):
             st.success("✅ Diversion notice sent to navigation apps")
 # Call render function
 render_monitoring()

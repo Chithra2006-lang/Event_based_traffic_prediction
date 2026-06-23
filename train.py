@@ -1,8 +1,11 @@
 import os
 import argparse
 import pandas as pd
-from src.data_processing import load_data, is_violation_csv, transform_violation_data, preprocess_data, create_features, build_training_data, get_feature_columns
-from src.model_training import train_models, save_model, evaluate_regression
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / 'src'))
+from data_processing import load_data, is_violation_csv, transform_violation_data, preprocess_data, create_features, build_training_data, get_feature_columns
+from model_training import train_models, save_model, evaluate_regression
 
 
 def main():

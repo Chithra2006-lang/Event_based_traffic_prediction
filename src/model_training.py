@@ -19,7 +19,7 @@ except Exception:
         ImportWarning
     )
 
-from src.data_processing import preprocess_data, create_features, build_training_data, get_feature_columns, split_scale
+from data_processing import preprocess_data, create_features, build_training_data, get_feature_columns, split_scale
 
 
 class DummyRegressor:
@@ -88,12 +88,23 @@ def evaluate_regression(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, flo
     return scores
 
 
-def predict_next(model: Any, scaler: Any, input_df: pd.DataFrame, feature_cols: list[str]) -> np.ndarray:
-    if not feature_cols:
-        feature_cols = get_feature_columns(input_df)
+def predict_next(model: Any, scaler: Any, input_df: pd.DataFrame, feature_cols: list[str] | None = None) -> np.ndarray:
+    if feature_cols is None or len(feature_cols) == 0:
+        if hasattr(scaler, 'feature_names_in_'):
+            feature_cols = list(scaler.feature_names_in_)
+        elif hasattr(model, 'feature_names_in_'):
+            feature_cols = list(model.feature_names_in_)
+        else:
+            feature_cols = get_feature_columns(input_df)
 
-    X = input_df[feature_cols]
-    X_scaled = scaler.transform(X)
+    input_df = input_df.copy()
+    missing_cols = [col for col in feature_cols if col not in input_df.columns]
+    if missing_cols:
+        input_df = input_df.reindex(columns=feature_cols, fill_value=0)
+    else:
+        input_df = input_df[feature_cols]
+
+    X_scaled = scaler.transform(input_df)
     return model.predict(X_scaled)
 
 

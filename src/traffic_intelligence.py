@@ -2,7 +2,7 @@
 
 import numpy as np
 from typing import List, Dict, Tuple
-from src.event_models import (
+from event_models import (
     RiskLevel, ResourceRecommendation, DiversionRoute, 
     OperationalPlan, WhatIfScenario, EventInput, TrafficPrediction
 )

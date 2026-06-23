@@ -23,19 +23,22 @@ def render_analytics():
     with col1:
         time_range = st.selectbox(
             "Time Period",
-            ["Last 7 Days", "Last 30 Days", "Last 90 Days", "Last Year"]
+            ["Last 7 Days", "Last 30 Days", "Last 90 Days", "Last Year"],
+            key="sel_time_range"
         )
     
     with col2:
         zone = st.selectbox(
             "Zone Filter",
-            ["All Zones", "Zone A", "Zone B", "Zone C", "Zone D", "Zone E"]
+            ["All Zones", "Zone A", "Zone B", "Zone C", "Zone D", "Zone E"],
+            key="sel_zone"
         )
     
     with col3:
         metric = st.selectbox(
             "Metric",
-            ["Congestion", "Traffic Volume", "Average Speed", "Incidents"]
+            ["Congestion", "Traffic Volume", "Average Speed", "Incidents"],
+            key="sel_metric"
         )
     
     st.markdown("---")
