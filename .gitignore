@@ -1,0 +1,32 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE/editor settings
+.vscode/
+.idea/
+
+# Model artifacts and serialized objects
+models/
+*.pkl
+
+# Large dataset files
+jan to may police violation_anonymized791b166.csv
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Keep project source and small tracked files
+!README.md
+!requirements.txt
+!train.py
+!traffic_events.csv
+!src/

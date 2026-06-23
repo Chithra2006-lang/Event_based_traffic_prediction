@@ -1,0 +1,12 @@
+pandas
+numpy
+scikit-learn
+xgboost
+streamlit
+plotly
+fastapi
+uvicorn
+folium
+streamlit-folium
+pydantic
+reportlab
